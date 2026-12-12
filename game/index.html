@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Lantern Labyrinth — a maze you explore by lamplight</title>
+<style>
+  :root {
+    --ink: #f3e9d2;
+    --ink-dim: #b8a888;
+    --panel: rgba(24, 18, 38, 0.88);
+    --panel-edge: rgba(255, 196, 110, 0.28);
+    --amber: #ffb84d;
+    --amber-hot: #ffd98a;
+    --violet: #9d7bff;
+    --teal: #4de3c2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(1200px 800px at 50% 30%, #241a3f 0%, #120d22 55%, #070512 100%);
+    color: var(--ink);
+    font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: none;
+  }
+  #stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 14px;
+  }
+  #board-wrap {
+    position: relative;
+    border-radius: 18px;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.65), 0 0 0 1px var(--panel-edge), 0 0 90px rgba(255, 170, 60, 0.10);
+    overflow: hidden;
+    background: #0b0818;
+  }
+  canvas#board { display: block; }
+  #side {
+    width: 252px;
+    flex: 0 0 252px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 100%;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    border-radius: 16px;
+    padding: 14px 16px;
+    backdrop-filter: blur(6px);
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 27px;
+    letter-spacing: 0.4px;
+    line-height: 1.12;
+    color: var(--amber-hot);
+    text-shadow: 0 2px 18px rgba(255, 170, 60, 0.35);
+  }
+  .tagline { color: var(--ink-dim); font-size: 13px; margin-top: 5px; line-height: 1.45; }
+  #level-name { font-size: 15px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--teal); }
+  #level-sub { color: var(--ink-dim); font-size: 12.5px; margin-top: 3px; line-height: 1.45; }
+  .hud-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; margin-top: 4px; }
+  .hud-cell .label { font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink-dim); }
+  .hud-cell .value { font-size: 21px; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .hud-cell .value small { font-size: 12px; color: var(--ink-dim); font-weight: 600; }
+  #hud-score { color: var(--amber-hot); }
+  #map-card { padding: 12px; }
+  #map-title { display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px 8px; }
+  #map-title .label { font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink-dim); }
+  #map-pct { font-weight: 750; color: var(--teal); font-variant-numeric: tabular-nums; }
+  canvas#minimap { display: block; width: 100%; border-radius: 10px; background: #0a0716; }
+  .btn-row { display: flex; gap: 8px; }
+  button {
+    flex: 1;
+    appearance: none;
+    border: 1px solid var(--panel-edge);
+    background: linear-gradient(180deg, rgba(255,196,110,0.16), rgba(255,196,110,0.05));
+    color: var(--ink);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 10px 6px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: transform 0.06s ease, background 0.15s ease;
+  }
+  button:hover { background: linear-gradient(180deg, rgba(255,196,110,0.28), rgba(255,196,110,0.10)); }
+  button:active { transform: translateY(1px) scale(0.99); }
+  button.primary {
+    background: linear-gradient(180deg, #ffc46e, #f59b2e);
+    color: #2a1802;
+    border-color: #ffd98a;
+    box-shadow: 0 6px 22px rgba(245, 155, 46, 0.35);
+  }
+  .keys { color: var(--ink-dim); font-size: 12px; line-height: 1.65; }
+  .keys b { color: var(--ink); font-weight: 700; }
+  kbd {
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 0 5px;
+    font-family: inherit;
+    font-size: 11px;
+  }
+  #overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(700px 500px at 50% 45%, rgba(10,6,24,0.25), rgba(6,4,16,0.78));
+    opacity: 1;
+    transition: opacity 0.25s ease;
+    z-index: 5;
+  }
+  #overlay.hidden { opacity: 0; pointer-events: none; }
+  #overlay-card {
+    max-width: 520px;
+    margin: 20px;
+    text-align: center;
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    border-radius: 20px;
+    padding: 30px 36px 26px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+  }
+  #overlay-card h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 38px;
+    color: var(--amber-hot);
+    text-shadow: 0 2px 22px rgba(255, 170, 60, 0.4);
+    line-height: 1.1;
+  }
+  #overlay-card p { color: var(--ink-dim); font-size: 15px; line-height: 1.6; margin: 12px 0 4px; }
+  #overlay-card .stats { display: flex; justify-content: center; gap: 26px; margin: 16px 0 6px; }
+  #overlay-card .stats .n { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #overlay-card .stats .l { font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink-dim); }
+  #overlay-btn { margin-top: 18px; padding: 13px 34px; font-size: 16px; border-radius: 13px; flex: none; }
+  #toast {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%) translateY(8px);
+    background: rgba(16, 11, 30, 0.92);
+    border: 1px solid var(--panel-edge);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 650;
+    padding: 9px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+    z-index: 6;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #dpad {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    display: none;
+    grid-template-columns: repeat(3, 52px);
+    grid-template-rows: repeat(3, 52px);
+    gap: 5px;
+    z-index: 4;
+  }
+  #dpad button { font-size: 19px; padding: 0; border-radius: 14px; background: rgba(24,18,38,0.72); }
+  @media (pointer: coarse) { #dpad { display: grid; } }
+  @media (max-width: 860px) {
+    #stage { flex-direction: column; gap: 10px; padding: 10px; }
+    #side { width: 100%; flex: none; flex-direction: row; flex-wrap: wrap; }
+    #side .card { flex: 1 1 160px; }
+    #map-card { order: 3; }
+    h1 { font-size: 21px; }
+    .keys { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="board-wrap">
+    <canvas id="board" width="880" height="660"></canvas>
+    <div id="overlay">
+      <div id="overlay-card">
+        <h2 id="overlay-title">Lantern Labyrinth</h2>
+        <p id="overlay-text">Your lantern lights only a few steps of the dark. Find the glowing exit,
+          ink the map as you go, and mind the sentries — being caught costs five seconds.</p>
+        <div class="stats" id="overlay-stats" style="display:none"></div>
+        <button id="overlay-btn" class="primary">Light the lantern</button>
+      </div>
+    </div>
+    <div id="toast"></div>
+    <div id="dpad">
+      <span></span><button data-dir="up" aria-label="Up">&#9650;</button><span></span>
+      <button data-dir="left" aria-label="Left">&#9664;</button><span></span><button data-dir="right" aria-label="Right">&#9654;</button>
+      <span></span><button data-dir="down" aria-label="Down">&#9660;</button><span></span>
+    </div>
+  </div>
+  <aside id="side">
+    <div class="card">
+      <h1>Lantern<br>Labyrinth</h1>
+      <p class="tagline">Explore by lamplight. The map inks in only where you have walked.</p>
+    </div>
+    <div class="card">
+      <div id="level-name">Level 1</div>
+      <div id="level-sub">Find the glowing exit.</div>
+      <div class="hud-grid">
+        <div class="hud-cell"><div class="label">Time</div><div class="value" id="hud-time">0:00.0</div></div>
+        <div class="hud-cell"><div class="label">Par</div><div class="value" id="hud-par">0:30</div></div>
+        <div class="hud-cell"><div class="label">Moves</div><div class="value" id="hud-moves">0</div></div>
+        <div class="hud-cell"><div class="label">Score</div><div class="value" id="hud-score">0</div></div>
+        <div class="hud-cell"><div class="label">Stars</div><div class="value" id="hud-stars">0<small> / 3</small></div></div>
+        <div class="hud-cell"><div class="label">Keys</div><div class="value" id="hud-keys">0</div></div>
+      </div>
+    </div>
+    <div class="card" id="map-card">
+      <div id="map-title"><span class="label">Your map</span><span id="map-pct">0% inked</span></div>
+      <canvas id="minimap" width="228" height="160"></canvas>
+    </div>
+    <div class="card">
+      <div class="btn-row">
+        <button id="btn-hint" title="Show the way briefly (H)">Hint</button>
+        <button id="btn-restart" title="Restart level (R)">Restart</button>
+        <button id="btn-pause" title="Pause (P)">Pause</button>
+        <button id="btn-sound" title="Sound on/off (M)">Sound</button>
+      </div>
+      <p class="keys" style="margin-top:11px">
+        <b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows, swipe, or <b>click a corridor</b> to walk there.<br>
+        <b>Hint</b> <kbd>H</kbd> &minus;150 pts &nbsp; <b>Restart</b> <kbd>R</kbd> &nbsp; <b>Pause</b> <kbd>P</kbd>
+      </p>
+    </div>
+  </aside>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
