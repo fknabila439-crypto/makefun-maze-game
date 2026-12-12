@@ -1,8 +1,8 @@
 # Lantern Labyrinth
 
-[![make.fun](https://img.shields.io/badge/make.fun-best--maze--game--20261212--1200-ffb84d)](https://make.fun/bounty/best-maze-game-20261212-1200)
-[![repo](https://img.shields.io/badge/github-fknabila439--crypto%2Fmakefun--maze--game-6b54a8)](https://github.com/fknabila439-crypto/makefun-maze-game)
-[![license](https://img.shields.io/badge/license-MIT-4de3c2)](LICENSE)
+[![make.fun · best-maze-game-20261212-1200](https://make.fun/badge/best-maze-game-20261212-1200.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
+[![rank](https://make.fun/badge/best-maze-game-20261212-1200/fknabila439-crypto/makefun-maze-game/rank.svg)](https://make.fun/bounty/best-maze-game-20261212-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
+[![reward](https://make.fun/badge/best-maze-game-20261212-1200/fknabila439-crypto/makefun-maze-game/reward.svg)](https://make.fun/bounty/best-maze-game-20261212-1200?utm_source=github&utm_medium=readme&utm_campaign=best-maze-game-20261212-1200)
 
 A maze you explore by lamplight. Your lantern lights only a few steps of the
 dark; the map at your side inks in only the corridors you have actually
