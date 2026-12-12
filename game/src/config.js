@@ -10,6 +10,7 @@ export const LANTERN_RADIUS = 3.15; // lit radius, in cells
 export const HINT_SECONDS = 2.6;   // how long a hint path stays drawn
 export const HINT_COST = 150;      // score points a hint costs
 export const STAR_POINTS = 100;
+export const PERFECT_CLEAR_BONUS = 300; // every star in the level collected
 export const CATCH_PENALTY = 5;    // seconds added when a sentry catches you
 
 // Six authored levels, then endless procedurally growing ones.

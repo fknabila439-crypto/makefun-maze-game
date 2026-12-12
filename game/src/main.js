@@ -5,7 +5,7 @@
 
 import {
   TILE, PLAYER_RADIUS, PLAYER_SPEED, SENTRY_SPEED, LANTERN_RADIUS,
-  HINT_SECONDS, HINT_COST, STAR_POINTS, CATCH_PENALTY, levelRecipe,
+  HINT_SECONDS, HINT_COST, STAR_POINTS, PERFECT_CLEAR_BONUS, CATCH_PENALTY, levelRecipe,
 } from './config.js';
 import { generateMaze, findPath, cellKey } from './maze.js';
 import { drawScene, drawMinimap } from './render.js';
@@ -369,7 +369,8 @@ function checkPortals(now) {
 function completeLevel(now) {
   game.state = 'complete';
   const parBonus = Math.max(0, Math.round((game.recipe.par - game.time) * 10));
-  const gained = 250 + parBonus;
+  const perfect = game.maze.stars.length > 0 && game.starsGot === game.maze.stars.length;
+  const gained = 250 + parBonus + (perfect ? PERFECT_CLEAR_BONUS : 0);
   game.score += gained;
   const exitC = cellCenter(game.maze.exit);
   burst(exitC.x, exitC.y, '#4de3c2', 42, 220);
@@ -388,7 +389,7 @@ function completeLevel(now) {
   } catch { /* storage unavailable; the run still counts */ }
   showOverlay({
     title: 'Out of the dark!',
-    text: `${game.recipe.name} cleared in ${formatTime(game.time)} against a par of ${formatTime(game.recipe.par, false)}.${bestNote}`,
+    text: `${game.recipe.name} cleared in ${formatTime(game.time)} against a par of ${formatTime(game.recipe.par, false)}.${perfect ? ` Every star found — perfect clear, +${PERFECT_CLEAR_BONUS}.` : ''}${bestNote}`,
     stats: [
       [formatTime(game.time), 'Time'],
       [String(game.moves), 'Moves'],
